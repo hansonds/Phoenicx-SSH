@@ -152,8 +152,9 @@ shot st-files
 # Open docker-compose.yml in the editor
 tapdesc "docker-compose.yml" 3
 tapdesc "Edit" 4
-adb shell input keyevent 4; sleep 2
 shot st-editor
+adb shell input swipe 900 1000 200 1000 300; sleep 1
+shot u-editor-scrolled
 adb shell input keyevent 4; sleep 2
 adb shell input keyevent 4; sleep 2
 dumptexts
