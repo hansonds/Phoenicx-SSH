@@ -234,7 +234,9 @@ class _TerminalPageState extends State<TerminalPage> {
           body = showMonitor ? MonitorPanel(tab: tab) : term;
         }
         return Column(children: [
-          _toolbar(wide),
+          // The toolbar is one fixed-height row: keep its labels at normal size
+          // even with a large system font, so every button stays on screen.
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.0, child: _toolbar(wide)),
           const Divider(height: 1),
           Expanded(child: body),
           if (_touch && !(showMonitor && (!wide || tab.monitorExpanded)))
@@ -575,7 +577,11 @@ class _TerminalPageState extends State<TerminalPage> {
                       const SizedBox(
                         width: 12,
                         height: 12,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: PX.neonBlue),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: PX.neonBlue,
+                          backgroundColor: Color(0x334F8EF7), // faint full ring so it reads as progress
+                        ),
                       ),
                     ],
                   ]),
