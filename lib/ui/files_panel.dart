@@ -984,20 +984,41 @@ class _EditorPageState extends State<_EditorPage> {
           ),
           body: Padding(
             padding: const EdgeInsets.all(10),
-            child: TextField(
-              controller: ctl,
-              maxLines: null,
-              expands: true,
-              autofocus: true,
-              keyboardType: TextInputType.multiline,
-              textAlignVertical: TextAlignVertical.top,
-              onChanged: (_) {
-                if (!_dirty) setState(() => _dirty = true);
-              },
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13, height: 1.4),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                filled: false,
+            // Code-editor style: long lines scroll sideways instead of wrapping.
+            child: LayoutBuilder(
+              builder: (context, box) => ValueListenableBuilder<TextEditingValue>(
+                valueListenable: ctl,
+                builder: (context, v, _) {
+                  var longest = 0;
+                  for (final line in v.text.split('\n')) {
+                    if (line.length > longest) longest = line.length;
+                  }
+                  final w = (longest * 7.9 + 48).clamp(box.maxWidth, 20000.0).toDouble();
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: w,
+                      height: box.maxHeight,
+                      child: TextField(
+                        controller: ctl,
+                        maxLines: null,
+                        expands: true,
+                        // Phones: show the file first; the keyboard opens on tap.
+                        autofocus: !(Platform.isAndroid || Platform.isIOS),
+                        keyboardType: TextInputType.multiline,
+                        textAlignVertical: TextAlignVertical.top,
+                        onChanged: (_) {
+                          if (!_dirty) setState(() => _dirty = true);
+                        },
+                        style: const TextStyle(fontFamily: 'monospace', fontSize: 13, height: 1.4),
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          filled: false,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),

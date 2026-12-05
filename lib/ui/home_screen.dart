@@ -230,7 +230,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Wi
 
   Widget _homeTab() {
     final on = _sessions.selected == -1;
-    return InkWell(
+    return Tooltip(
+      message: 'Servers',
+      child: InkWell(
       onTap: () => _sessions.select(-1),
       child: Container(
         width: 46,
@@ -240,6 +242,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Wi
         ),
         child: Icon(Icons.dns_outlined, size: 20, color: on ? PX.accent : PX.muted),
       ),
+    ),
     );
   }
 

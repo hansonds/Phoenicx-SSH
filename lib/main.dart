@@ -10,6 +10,8 @@ import 'services/session.dart';
 import 'services/store.dart';
 import 'theme.dart';
 import 'ui/home_screen.dart';
+import 'ui/host_editor.dart';
+import 'ui/settings_page.dart';
 import 'ui/terminal_page.dart' show commandsRequest, filesRequest;
 
 final navKey = GlobalKey<NavigatorState>();
@@ -92,6 +94,22 @@ void _selfTest() {
     final filesAfter = int.tryParse(Platform.environment['PHOENICX_SELFTEST_FILES'] ?? '');
     if (filesAfter != null) {
       Future.delayed(Duration(seconds: filesAfter), () => filesRequest.value++);
+    }
+    // Screenshot tests: open another screen after N seconds ("settings@8").
+    final page = (Platform.environment['PHOENICX_SELFTEST_PAGE'] ?? '').split('@');
+    if (page.length == 2) {
+      Future.delayed(Duration(seconds: int.tryParse(page[1]) ?? 8), () {
+        switch (page[0]) {
+          case 'servers':
+            Sessions.I.select(-1);
+          case 'settings':
+            Sessions.I.select(-1);
+            navKey.currentState?.push(MaterialPageRoute(builder: (_) => const SettingsPage()));
+          case 'newhost':
+            Sessions.I.select(-1);
+            navKey.currentState?.push(MaterialPageRoute(builder: (_) => const HostEditor()));
+        }
+      });
     }
     if (monitorAfter != null) {
       Future.delayed(Duration(seconds: monitorAfter), () => t.setMonitorExpanded(true));

@@ -422,7 +422,7 @@ jobs:
             $g.Dispose(); $bmp.Dispose()
             Write-Host "shot $name ${w}x${ht}"
           }
-          function RunApp($vars, $shots) {
+          function RunApp($vars, $shots, $w = 1600, $hh = 900) {
             Remove-Item -Recurse -Force "$env:APPDATA\com.hanson" -ErrorAction SilentlyContinue
             foreach ($k in $vars.Keys) { Set-Item "env:$k" $vars[$k] }
             $p = Start-Process "build\windows\x64\runner\Release\phoenicx_ssh.exe" -PassThru
@@ -431,7 +431,7 @@ jobs:
             $t0 = Get-Date
             Start-Sleep 3   # let the app restore its own window size first
             # 1600x900, centred, always on top (covers the runner's console window)
-            [Disp]::SetWindowPos($h, [IntPtr](-1), 160, 66, 1600, 900, 0x0040) | Out-Null
+            [Disp]::SetWindowPos($h, [IntPtr](-1), 160, 66, $w, $hh, 0x0040) | Out-Null
             [Disp]::SetForegroundWindow($h) | Out-Null
             foreach ($s in $shots) {
               $wait = $s[1] - ((Get-Date) - $t0).TotalSeconds
@@ -447,6 +447,12 @@ jobs:
           RunApp ($base + @{ PHOENICX_SELFTEST_MONITOR = "4" }) @(,@("w-monitor", 26))
           RunApp ($base + @{ PHOENICX_SELFTEST_FILES = "6"; PHOENICX_SELFTEST_FILES_PATH = "/home/ubuntu/jellyfin"; PHOENICX_SELFTEST_UPLOAD_DIR = $web; PHOENICX_SELFTEST_DOWNLOAD = "backup-2026-11.tar.gz" }) @(,@("w-files", 15))
           RunApp ($base + @{ PHOENICX_SELFTEST_FILES = "6"; PHOENICX_SELFTEST_FILES_PATH = "/home/ubuntu/jellyfin"; PHOENICX_SELFTEST_EDIT = "docker-compose.yml" }) @(,@("w-editor", 13))
+          # UI review screens (not store shots)
+          RunApp ($base + @{ PHOENICX_SELFTEST_PAGE = "servers@7" }) @(,@("u-servers", 11))
+          RunApp ($base + @{ PHOENICX_SELFTEST_PAGE = "settings@7" }) @(,@("u-settings", 11))
+          RunApp ($base + @{ PHOENICX_SELFTEST_PAGE = "newhost@7" }) @(,@("u-newhost", 11))
+          RunApp ($base + @{ PHOENICX_SELFTEST_MONITOR = "4" }) @(@("u-small-monitor", 12), @("u-small-monitor2", 14)) 760 600
+          RunApp ($base) @(,@("u-small-terminal", 10)) 760 600
           Get-ChildItem store | ForEach-Object {
             $jpg = [IO.Path]::ChangeExtension($_.FullName, ".jpg")
             $img = [System.Drawing.Image]::FromFile($_.FullName)

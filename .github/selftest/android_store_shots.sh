@@ -174,6 +174,40 @@ tapdesc "Rate on Google Play" 6
 shot x-rate
 adb shell dumpsys activity activities | grep -m3 -E "topResumedActivity|mResumedActivity" || true
 adb shell input keyevent 4; sleep 2
+# ---- UI review screens (not store shots)
+adb shell am start -n com.hanson.phoenicx_ssh/.MainActivity >/dev/null 2>&1; sleep 3
+tapdesc "Servers" 2
+tapdesc "Settings" 4
+shot u-settings
+adb shell input swipe 540 1900 540 600 400; sleep 2
+shot u-settings2
+adb shell input keyevent 4; sleep 2
+tapdesc "New host" 4
+shot u-newhost
+adb shell input keyevent 4; sleep 1
+adb shell input keyevent 4; sleep 2
+# Bigger system font (130%), a common accessibility setting
+adb shell settings put system font_scale 1.3; sleep 5
+tapdesc "Servers" 2
+shot u-big-servers
+tapdesc "Oracle Mumbai" 4
+shot u-big-terminal
+tapdesc "Servers" 2
+tapdesc "Settings" 4
+shot u-big-settings
+adb shell input keyevent 4; sleep 2
+tapdesc "New host" 4
+shot u-big-newhost
+adb shell input keyevent 4; sleep 1
+adb shell input keyevent 4; sleep 2
+adb shell settings put system font_scale 1.0; sleep 4
+# Phone turned sideways
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1; sleep 5
+tapdesc "Oracle Mumbai" 4
+shot u-landscape
+adb shell settings put system user_rotation 0; sleep 4
+dumptexts
 ls -la store
 
 if [ -n "$FOLDER_FAIL" ]; then exit 1; fi

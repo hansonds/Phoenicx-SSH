@@ -68,13 +68,16 @@ class _ChartPainter extends CustomPainter {
       }
       top = top <= 0 ? 1 : top * 1.15;
     }
+    // Keep a strip at the top for the scale label so the line never runs into it.
+    TextPainter? tp;
     if (topLabel != null) {
-      final tp = TextPainter(
+      tp = TextPainter(
         text: TextSpan(text: topLabel!(top), style: const TextStyle(fontSize: 9.5, color: PX.muted)),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset(size.width - tp.width - 2, 1));
     }
+    final band = tp == null ? 0.0 : tp.height + 3;
+    final plotH = max(1.0, size.height - band - 2);
     final step = size.width / max(1, capacity - 1);
     final rect = Offset.zero & size;
     for (final s in series) {
@@ -82,8 +85,7 @@ class _ChartPainter extends CustomPainter {
       final start = capacity - s.data.length;
       final pts = <Offset>[
         for (var i = 0; i < s.data.length; i++)
-          Offset((start + i) * step,
-              size.height - (s.data[i] / top).clamp(0.0, 1.0) * (size.height - 2) - 1),
+          Offset((start + i) * step, size.height - (s.data[i] / top).clamp(0.0, 1.0) * plotH - 1),
       ];
       // Smooth curve through the points.
       final path = Path()..moveTo(pts[0].dx, pts[0].dy);
@@ -128,6 +130,15 @@ class _ChartPainter extends CustomPainter {
       final last = pts.last;
       canvas.drawCircle(last, 5, Paint()..color = s.main.withValues(alpha: 0.3));
       canvas.drawCircle(last, 2.6, Paint()..color = Colors.white);
+    }
+    // Scale label last, on a dark pill, so it always stays readable.
+    if (tp != null) {
+      final o = Offset(size.width - tp.width - 4, 1);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(o.dx - 3, o.dy - 1, tp.width + 6, tp.height + 2), const Radius.circular(4)),
+        Paint()..color = const Color(0xCC0E1118),
+      );
+      tp.paint(canvas, o);
     }
   }
 

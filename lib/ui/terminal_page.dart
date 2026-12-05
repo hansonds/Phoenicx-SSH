@@ -766,8 +766,16 @@ class _ExtraKeys extends StatelessWidget {
     ]);
 
     const ctrlKeys = ['C', 'D', 'Z', 'X', 'O', 'W', 'K', 'U', 'R', 'L', 'A', 'E'];
-    final row2 = SingleChildScrollView(
+    // Faded edges show that this row scrolls sideways (more keys off-screen).
+    final row2 = ShaderMask(
+      shaderCallback: (r) => const LinearGradient(
+        colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+        stops: [0.0, 0.03, 0.9, 1.0],
+      ).createShader(r),
+      blendMode: BlendMode.dstIn,
+      child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.only(right: 24),
       child: Row(children: [
         for (final c in ctrlKeys)
           k('^$c', () => _raw(String.fromCharCode(c.codeUnitAt(0) - 64)), fg: PX.accent2),
@@ -786,6 +794,7 @@ class _ExtraKeys extends StatelessWidget {
           k('F$i', () => _key(TerminalKey.values.byName('f$i'))),
         k('PASTE', onPaste),
       ]),
+    ),
     );
 
     return Container(
