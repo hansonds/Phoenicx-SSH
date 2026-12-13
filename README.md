@@ -55,6 +55,8 @@ If Windows SmartScreen says "Windows protected your PC", click **More info → R
   <img src="docs/screenshots/4-network.jpg" width="200" alt="Network and disks"> <img src="docs/screenshots/5-processes.jpg" width="200" alt="Processes and Docker"> <img src="docs/screenshots/7-commands.jpg" width="200" alt="One-tap commands"> <img src="docs/screenshots/8-servers.jpg" width="200" alt="All your servers">
 </p>
 
+All screenshots and store graphics in full size: [screenshots folder](screenshots/).
+
 ## Features
 
 - **Sessions that stay connected.** A session ends only when you close it. If Wi-Fi drops, you switch to mobile data or the server reboots, the tab reconnects by itself and keeps your scrollback.
