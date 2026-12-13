@@ -141,6 +141,7 @@ jobs:
         shell: pwsh
         run: |
           flutter create --org com.hanson --project-name phoenicx_ssh --platforms windows .
+          Copy-Item branding/windows/app_icon.ico windows/runner/resources/app_icon.ico -Force
           (Get-Content windows/runner/main.cpp) -replace 'L"phoenicx_ssh"', 'L"Phoenicx SSH"' | Set-Content windows/runner/main.cpp
           flutter pub get
           flutter build windows --release
@@ -318,6 +319,7 @@ jobs:
         shell: pwsh
         run: |
           flutter create --org com.hanson --project-name phoenicx_ssh --platforms windows .
+          Copy-Item branding/windows/app_icon.ico windows/runner/resources/app_icon.ico -Force
           (Get-Content windows/runner/main.cpp) -replace 'L"phoenicx_ssh"', 'L"Phoenicx SSH"' | Set-Content windows/runner/main.cpp
           flutter pub get
           flutter build windows --release
