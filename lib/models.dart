@@ -151,6 +151,9 @@ class AppSettings {
   /// Windows: let Claude Desktop use Phoenicx SSH through MCP (off by default).
   bool claudeAccess;
 
+  /// Host ids where Claude may act without asking each time.
+  List<String> claudeAlways;
+
   /// host:port -> "SHA256:..." fingerprint accepted by the user.
   Map<String, String> knownHosts;
 
@@ -172,9 +175,11 @@ class AppSettings {
     this.launchCount = 0,
     this.reviewAsked = false,
     this.claudeAccess = false,
+    List<String>? claudeAlways,
     Map<String, String>? knownHosts,
     List<Snippet>? snippets,
   })  : knownHosts = knownHosts ?? {},
+        claudeAlways = claudeAlways ?? [],
         _snippets = snippets;
 
   double get terminalFontSize => Platform.isAndroid ? fontSizeMobile : fontSize;
@@ -199,6 +204,7 @@ class AppSettings {
         'launchCount': launchCount,
         'reviewAsked': reviewAsked,
         'claudeAccess': claudeAccess,
+        'claudeAlways': claudeAlways,
         'knownHosts': knownHosts,
         'snippets': snippets.map((e) => e.toJson()).toList(),
       };
@@ -216,6 +222,7 @@ class AppSettings {
         launchCount: (j['launchCount'] as num?)?.toInt() ?? 0,
         reviewAsked: (j['reviewAsked'] as bool?) ?? false,
         claudeAccess: (j['claudeAccess'] as bool?) ?? false,
+        claudeAlways: (j['claudeAlways'] as List?)?.map((e) => e.toString()).toList(),
         knownHosts: ((j['knownHosts'] as Map?) ?? {})
             .map((k, v) => MapEntry(k.toString(), v.toString())),
         snippets: (j['snippets'] as List?)

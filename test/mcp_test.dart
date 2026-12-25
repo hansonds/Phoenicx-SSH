@@ -104,6 +104,14 @@ void main() {
     expect(denied, contains('did not allow'));
     expect(File('/tmp/should_not_exist').existsSync(), isFalse);
 
+    // "Always allow": asked once, then never again for that server.
+    allow = ClaudeDecision.always;
+    expect(await tool('run_command', {'server': 'ci', 'command': 'echo A1'}), contains('A1'));
+    allow = ClaudeDecision.deny;
+    final n = asked.length;
+    expect(await tool('run_command', {'server': 'ci', 'command': 'echo A2'}), contains('A2'));
+    expect(asked.length, n);
+
     // Wrong token is refused.
     final c = HttpClient();
     final info2 = jsonDecode(File(info).readAsStringSync());

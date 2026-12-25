@@ -79,9 +79,13 @@ class _ApproveDialog extends StatelessWidget {
           onPressed: () => Navigator.pop(context, ClaudeDecision.deny),
           child: const Text('Deny'),
         ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, ClaudeDecision.always),
+          child: Text('Always allow on ${r.serverName}'),
+        ),
         OutlinedButton(
           onPressed: () => Navigator.pop(context, ClaudeDecision.fifteenMinutes),
-          child: Text('Allow on ${r.serverName} for 15 min'),
+          child: const Text('Allow for 15 min'),
         ),
         FilledButton(
           autofocus: true,
@@ -241,6 +245,31 @@ class _ClaudeAccessTilesState extends State<ClaudeAccessTiles> {
             _snack('Copied');
           },
         ),
+        if (s.claudeAlways.isNotEmpty)
+          ExpansionTile(
+            leading: const Icon(Icons.verified_user_outlined, color: PX.accent),
+            title: Text('Always allowed (${s.claudeAlways.length})'),
+            subtitle: const Text('Claude acts on these servers without asking. Tap ✕ to ask again.',
+                style: TextStyle(color: PX.muted)),
+            children: [
+              for (final id in List<String>.from(s.claudeAlways))
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.dns_outlined, size: 18),
+                  title: Text(Store.I.hosts.value.where((h) => h.id == id).map((h) => h.name).firstOrNull ??
+                      'Deleted server'),
+                  trailing: IconButton(
+                    tooltip: 'Ask every time',
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () async {
+                      s.claudeAlways.remove(id);
+                      await Store.I.saveSettings();
+                      setState(() {});
+                    },
+                  ),
+                ),
+            ],
+          ),
         ValueListenableBuilder<List<ClaudeActivity>>(
           valueListenable: ca.activity,
           builder: (context, list, _) => list.isEmpty

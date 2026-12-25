@@ -10,7 +10,7 @@ import 'session.dart';
 import 'store.dart';
 
 /// What the user decided for one request from Claude.
-enum ClaudeDecision { deny, once, fifteenMinutes }
+enum ClaudeDecision { deny, once, fifteenMinutes, always }
 
 /// One thing Claude wants to do, shown to the user before it happens.
 class ClaudeRequest {
@@ -243,10 +243,15 @@ class ClaudeAccess {
 
   Future<void> _approve(HostConfig h, String action, String detail) async {
     final until = _allowedUntil[h.id];
-    var ok = until != null && DateTime.now().isBefore(until);
+    final always = Store.I.settings.claudeAlways;
+    var ok = always.contains(h.id) || (until != null && DateTime.now().isBefore(until));
     if (!ok) {
       final ask = approver;
       final d = ask == null ? ClaudeDecision.deny : await ask(ClaudeRequest(h.name, action, detail));
+      if (d == ClaudeDecision.always) {
+        always.add(h.id);
+        unawaited(Store.I.saveSettings().catchError((_) {}));
+      }
       if (d == ClaudeDecision.fifteenMinutes) {
         _allowedUntil[h.id] = DateTime.now().add(const Duration(minutes: 15));
       }
