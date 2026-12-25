@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phoenicx_ssh/models.dart';
 import 'package:phoenicx_ssh/services/claude_access.dart';
+import 'package:phoenicx_ssh/services/session.dart';
 
 final env = Platform.environment;
 final port = int.tryParse(env['SSH_PORT'] ?? '') ?? 0;
@@ -82,6 +83,13 @@ void main() {
     expect(run, contains('MCP_OK'));
     expect(run, contains('exit code 3'));
     expect(asked.first, 'Run a command|echo MCP_OK; exit 3');
+
+    // What Claude did is shown in the server's tab.
+    final shown = Sessions.I.tabs.firstWhere((t) => t.host.name == 'ci-server').terminal.buffer.getText();
+    print('--- tab screen ---\n$shown');
+    expect(shown, contains('Claude'));
+    expect(shown, contains('\$ echo MCP_OK; exit 3'));
+    expect(shown, contains('exit code 3'));
 
     final w = await tool('write_file', {'server': 'ci', 'path': '/tmp/phx_mcp.txt', 'content': 'hello from claude\n'});
     expect(w, isNot(startsWith('ERROR')));
