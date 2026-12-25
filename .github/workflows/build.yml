@@ -189,11 +189,23 @@ jobs:
         shell: bash
         run: flutter build windows --release --build-name "$V" --build-number "${{ github.run_number }}" --dart-define=APP_VERSION="$V"
 
+      - name: Build the Claude connector (phoenicx-mcp.exe)
+        shell: bash
+        run: |
+          mkdir -p build/mcp
+          dart compile exe tool/phoenicx_mcp.dart -o build/mcp/phoenicx-mcp.exe
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | build/mcp/phoenicx-mcp.exe | grep -q phoenicx-ssh
+          echo "connector OK"
+
       - name: Portable zip
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
+          # The Claude connector goes in the portable and Setup.exe versions only:
+          # Claude Desktop can't start programs inside a Store (MSIX) app.
+          Copy-Item build/mcp/phoenicx-mcp.exe build/windows/x64/runner/Release/
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath out/PhoenicxSSH-Windows-Portable.zip
+          Remove-Item build/windows/x64/runner/Release/phoenicx-mcp.exe
 
       - name: Microsoft Store package (.msix)
         shell: bash
@@ -232,6 +244,7 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup --no-progress -y | Out-Null
+          Copy-Item build/mcp/phoenicx-mcp.exe build/windows/x64/runner/Release/
           $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           & $iscc.FullName "/DAppVersion=$env:V" "/DSourceDir=$PWD\build\windows\x64\runner\Release" "/DOutDir=$PWD\out" "/DOutName=PhoenicxSSH-Windows-Setup" branding\windows\installer.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }

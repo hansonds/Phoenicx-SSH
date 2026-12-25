@@ -148,6 +148,9 @@ class AppSettings {
   int launchCount;
   bool reviewAsked;
 
+  /// Windows: let Claude Desktop use Phoenicx SSH through MCP (off by default).
+  bool claudeAccess;
+
   /// host:port -> "SHA256:..." fingerprint accepted by the user.
   Map<String, String> knownHosts;
 
@@ -168,6 +171,7 @@ class AppSettings {
     this.ctrlVPaste = true,
     this.launchCount = 0,
     this.reviewAsked = false,
+    this.claudeAccess = false,
     Map<String, String>? knownHosts,
     List<Snippet>? snippets,
   })  : knownHosts = knownHosts ?? {},
@@ -194,6 +198,7 @@ class AppSettings {
         'ctrlVPaste': ctrlVPaste,
         'launchCount': launchCount,
         'reviewAsked': reviewAsked,
+        'claudeAccess': claudeAccess,
         'knownHosts': knownHosts,
         'snippets': snippets.map((e) => e.toJson()).toList(),
       };
@@ -210,6 +215,7 @@ class AppSettings {
         ctrlVPaste: (j['ctrlVPaste'] as bool?) ?? true,
         launchCount: (j['launchCount'] as num?)?.toInt() ?? 0,
         reviewAsked: (j['reviewAsked'] as bool?) ?? false,
+        claudeAccess: (j['claudeAccess'] as bool?) ?? false,
         knownHosts: ((j['knownHosts'] as Map?) ?? {})
             .map((k, v) => MapEntry(k.toString(), v.toString())),
         snippets: (j['snippets'] as List?)

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../models.dart';
+import '../services/claude_access.dart';
 import '../services/keepalive.dart';
 import '../services/session.dart';
 import '../services/promo.dart';
@@ -82,6 +83,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Wi
       await windowManager.hide();
     } catch (_) {}
     _sessions.shutdown();
+    try {
+      await ClaudeAccess.I.stop().timeout(const Duration(milliseconds: 500));
+    } catch (_) {}
     try {
       await Store.I.flush().timeout(const Duration(seconds: 2));
     } catch (_) {}

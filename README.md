@@ -82,6 +82,7 @@ All screenshots and store graphics in full size: [screenshots folder](screenshot
 - **Light on the server.** Monitoring runs as one small shell loop that reads `/proc`, with no agent to install. Process and Docker stats are collected only while the monitor panel is open.
 - Touch keys on Android (Esc, Tab, Ctrl, Alt, arrows and more). On Windows, right-click copies and pastes like PuTTY.
 - Logins are stored encrypted on the device: AES-256-GCM, with the key kept in the Android Keystore or Windows DPAPI.
+- **Claude access (MCP)** (Windows): let Claude Desktop check and fix your servers through Phoenicx SSH. You approve every command, and your passwords and keys never leave the app. See [below](#let-claude-work-on-your-servers-windows).
 - **Share and rate** (Android): send the app to a friend with one tap, or rate it on Google Play.
 - No account, no ads, no tracking. See the [privacy policy](PRIVACY.md).
 
@@ -101,6 +102,30 @@ All screenshots and store graphics in full size: [screenshots folder](screenshot
 3. To send files to the server, open the folder you want and tap **Upload**, then choose **Upload files** or **Upload a folder**. A folder is copied with everything inside it; if it already exists on the server, files with the same name are replaced and the rest are kept.
 4. To get a file, tap its ⬇ button. For a folder, tap ⋮ → **Download as .tar.gz**.
 5. Right-click (Windows) or long-press (Android) any item for rename, edit, permissions and delete.
+
+## Let Claude work on your servers (Windows)
+
+Phoenicx SSH can act as an [MCP](https://modelcontextprotocol.io) server for **Claude Desktop**. You can then ask Claude things like *"Why is my Jellyfin container restarting on oracle-mumbai? Fix it."* and Claude runs commands, reads logs and edits config files through Phoenicx SSH.
+
+**What Claude gets and what it doesn't**
+
+- Claude sees only your server **names** and the **output** of what it runs. Your passwords, private keys and IP logins stay encrypted inside Phoenicx SSH and are never sent to Claude.
+- **Every action needs your OK.** A box shows the exact command or file and you choose **Allow once**, **Allow on this server for 15 min**, or **Deny**.
+- Works only while Phoenicx SSH is open and the switch is on. It listens on `127.0.0.1` only, with a random key that changes every time, so other PCs can't reach it.
+- **Settings → Recent Claude activity** lists everything Claude asked for.
+
+**Set it up (once)**
+
+1. Install the **Setup.exe** or **Portable** version (the Microsoft Store version can't do this: Windows doesn't let Claude Desktop start programs inside Store apps).
+2. Install [Claude Desktop](https://claude.ai/download) and sign in.
+3. In Phoenicx SSH open **Settings → Claude access (MCP)**, turn on **Let Claude use Phoenicx SSH**, then tap **Add to Claude Desktop**.
+4. Quit Claude Desktop completely (tray icon → Quit) and open it again. *phoenicx-ssh* now appears under Claude's tools (the ⚙ / + menu in a chat).
+
+To set it up by hand, tap **Copy setup** and paste it into Claude Desktop → Settings → Developer → Edit Config (`%APPDATA%\Claude\claude_desktop_config.json`).
+
+**What Claude can do:** list your servers, run a command (with a time limit), read, write and list files, and get a quick status (uptime, memory, disk, top processes, Docker).
+
+Claude in a web browser or on a phone can't use it: it talks to a program on your PC, so it needs Claude Desktop (or Claude Code) on the same PC.
 
 ## Credits
 

@@ -65,6 +65,14 @@ jobs:
           export SSH_USER=$USER
           flutter test test/e2e_test.dart --reporter expanded
 
+      - name: Claude access (MCP) test
+        env:
+          SSH_PORT: "2222"
+          KEY_DIR: ${{ github.workspace }}/keys
+        run: |
+          export SSH_USER=$USER
+          flutter test test/mcp_test.dart --reporter expanded
+
       - name: Speed benchmark (simulated 40 ms network round trip)
         if: always()
         env:

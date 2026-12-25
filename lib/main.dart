@@ -9,6 +9,7 @@ import 'services/debug_log.dart';
 import 'services/session.dart';
 import 'services/store.dart';
 import 'theme.dart';
+import 'ui/claude_access_ui.dart';
 import 'ui/home_screen.dart';
 import 'ui/host_editor.dart';
 import 'ui/settings_page.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
   }
 
   SshTab.hostKeyPrompt = _hostKeyPrompt;
+  setupClaudeAccess(navKey);
   if (DebugLog.on) {
     HardwareKeyboard.instance.addHandler((e) {
       DebugLog.log('hw ${e.runtimeType} logical=0x${e.logicalKey.keyId.toRadixString(16)} '

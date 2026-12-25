@@ -5,7 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/keepalive.dart';
 import '../services/session.dart';
+import '../services/claude_access.dart';
 import '../services/promo.dart';
+import 'claude_access_ui.dart';
 import '../services/store.dart';
 import '../theme.dart';
 
@@ -162,6 +164,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   style: TextStyle(color: PX.muted, fontSize: 12),
                 ),
               ),
+              if (ClaudeAccess.supported) ...[
+                _section('Claude access (MCP)'),
+                const ClaudeAccessTiles(),
+              ],
               _section('Known hosts'),
               ListTile(
                 title: Text('${s.knownHosts.length} trusted host keys'),
